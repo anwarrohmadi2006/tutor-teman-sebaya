@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  TUTOR
+  PESERTA
+}
+
+enum KelasStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  EXPIRED
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String
+  password      String
+  role          Role      @default(PESERTA)
+  avatar        String?
+  phone         String?
+  emailVerified DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  enrollments   Enrollment[]
+  tutorKelas    Kelas[]      @relation("TutorKelas")
+}
+
+model MataKuliah {
+  id          String   @id @default(cuid())
+  nama        String
+  kode        String?  @unique
+  deskripsi   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  kelas       Kelas[]
+}
+
+model Kelas {
+  id              String      @id @default(cuid())
+  nama            String
+  deskripsi       String?
+  mataKuliahId    String
+  tutorId         String
+  jadwal          DateTime
+  durasi          Int         @default(90)
+  htm             Int         @default(0)
+  kuota           Int         @default(30)
+  status          KelasStatus @default(DRAFT)
+  meetLink        String?
+  materiLink      String?
+  rangkuman       String?
+  calendarEventId String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  mataKuliah  MataKuliah  @relation(fields: [mataKuliahId], references: [id])
+  tutor       User        @relation("TutorKelas", fields: [tutorId], references: [id])
+  enrollments Enrollment[]
+
+  @@index([mataKuliahId])
+  @@index([tutorId])
+}
+
+model Enrollment {
+  id            String        @id @default(cuid())
+  userId        String
+  kelasId       String
+  paymentStatus PaymentStatus @default(PENDING)
+  transactionId String?
+  paidAt        DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id])
+  kelas Kelas @relation(fields: [kelasId], references: [id])
+
+  @@unique([userId, kelasId])
+  @@index([userId])
+  @@index([kelasId])
+  @@index([transactionId])
+}
+
+model Pembayaran {
+  id            String        @id @default(cuid())
+  orderId       String        @unique
+  userId        String
+  kelasId       String
+  amount        Int
+  status        PaymentStatus @default(PENDING)
+  midtransToken String?
+  midtransData  Json?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
