@@ -1,0 +1,35 @@
+name = "tts-api"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# ==================== D1 DATABASE ====================
+[[d1_databases]]
+binding = "DB"
+database_name = "tts-db"
+database_id = "REPLACE_WITH_DATABASE_ID"
+
+# ==================== R2 STORAGE ====================
+[[r2_buckets]]
+binding = "R2"
+bucket_name = "tts-materials"
+
+# ==================== KV ====================
+[[kv_namespaces]]
+binding = "KV"
+id = "REPLACE_WITH_KV_ID"
+
+# ==================== ENVIRONMENT VARIABLES ====================
+[vars]
+ENVIRONMENT = "production"
+APP_NAME = "Tutor Teman Sebaya"
+FRONTEND_URL = "https://tutor-teman-sebaya.pages.dev"
+
+# Secrets (set via wrangler secret put)
+# GOOGLE_CLIENT_ID
+# GOOGLE_CLIENT_SECRET
+# MIDTRANS_SERVER_KEY
+# MIDTRANS_CLIENT_KEY
+# MIDTRANS_IS_PRODUCTION = "false"
+# SESSION_SECRET
+# GOOGLE_SERVICE_ACCOUNT_JSON (for Calendar API)
